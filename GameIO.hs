@@ -52,3 +52,12 @@ showGame (columns, currentPlayer) =
         renderCol :: Column -> String
         renderCol (colNum, pieces) =
             unwords (show colNum : map showPlayer pieces)
+
+writeGame :: GameState ->  FilePath -> IO ()
+writeGame game filepath = writeFile filepath (showGame game) 
+
+loadGame :: FilePath -> IO GameState
+loadGame filepath = do 
+                    content <- readFile filepath
+                    return $ readGame content
+
