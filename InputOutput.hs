@@ -2,6 +2,7 @@ module InputOutput where
 
 import Text.Read
 import ConnectingFour
+import Data.Maybe
 
 prettyPrint :: GameState -> IO ()
 prettyPrint gs = putStr $ prettyShowGame gs
@@ -50,3 +51,10 @@ playGame gs = do
         (Nothing, "l") -> putStrLn (show (legalMoves gs)) >> playGame gs
         (Nothing, "q") -> putStrLn "Game quit!"
         (Nothing, _) -> putStrLn "That is not a valid move >:(" >> playGame gs
+
+putBestMove :: GameState -> IO ()
+putBestMove game = 
+    case bestMove game of 
+        Nothing -> prettyPrint game
+
+        Just best -> prettyPrint (fromJust (makeAMove best game))
