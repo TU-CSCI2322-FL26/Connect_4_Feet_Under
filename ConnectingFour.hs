@@ -101,11 +101,11 @@ bestFor turn wins =
 
 bestMove :: GameState -> Maybe Move
 bestMove gs@(_, turn)
-    | null (legalMoves gs) = error "No legal moves available"
-    | otherwise =   let allmvs = legalMoves gs
-                        moveScores = [ (mv, whoWillWin newGS) | mv <- allmvs, Just newGS <- [makeAMove mv gs] ]
+    | null allmvs = Nothing
+    | otherwise =   let moveScores = [ (mv, whoWillWin newGS) | mv <- allmvs, Just newGS <- [makeAMove mv gs] ]
                         bestOutcome = bestFor turn (map snd moveScores)
                         bestMoves = [ mv | (mv, outcome) <- moveScores, outcome == bestOutcome ]
                     in  case bestMoves of
                         (mv:_) -> Just mv
                         [] -> Nothing
+    where allmvs = legalMoves gs
