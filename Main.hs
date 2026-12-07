@@ -5,6 +5,7 @@ import ConnectingFour
 import GameIO
 import System.Environment (getArgs)
 import System.Console.GetOpt
+import Solving
 
 main :: IO ()
 main =
