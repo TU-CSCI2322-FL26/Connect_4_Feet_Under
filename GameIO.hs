@@ -1,5 +1,6 @@
 module GameIO where
 import ConnectingFour
+import Solving
 
 {-
 
@@ -61,3 +62,7 @@ loadGame filepath = do
                     content <- readFile filepath
                     return $ readGame content
 
+scoreGame :: String -> IO Int
+scoreGame file = do
+    input <- readFile file
+    return $ scoreBoard (readGame input)
