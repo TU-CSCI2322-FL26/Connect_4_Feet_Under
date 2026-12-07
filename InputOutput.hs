@@ -3,6 +3,18 @@ module InputOutput where
 import Text.Read
 import ConnectingFour
 import Data.Maybe
+import System.Console.GetOpt
+
+data Flag = Winner | Depth String | Help | Move String | Verbose | Interactive String deriving (Eq, Show)
+
+options :: [OptDescr Flag]
+options = [ Option ['w'] ["winner"] (NoArg Winner) "Prints out the best move.", 
+            Option ['d'] ["depth"] (ReqArg Depth "<num>") "Print's the best move, cutoff at depth <num>.",
+            Option ['h'] ["help"] (NoArg Help) "Print usage information and exits.",
+            Option ['m'] ["move"] (ReqArg Move "<move>") "Makes <move> and prints out the resulting board.",
+            Option ['v'] ["verbose"] (NoArg Verbose) "Outputs the move and a description of how good it is.",
+            Option ['i'] ["interactive"] (ReqArg Interactive "<file>") "Playes a new game against a CPU starting from <file> board."
+          ]
 
 prettyPrint :: GameState -> IO ()
 prettyPrint gs = putStr $ prettyShowGame gs
