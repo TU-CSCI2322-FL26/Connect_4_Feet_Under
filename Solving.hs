@@ -1,3 +1,5 @@
+module Solving where
+
 import ConnectingFour
 
 scoreBoard :: GameState -> Int
