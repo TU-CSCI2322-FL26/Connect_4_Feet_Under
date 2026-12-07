@@ -3,8 +3,8 @@ import ConnectingFour
 scoreBoard :: GameState -> Int
 scoreBoard (columns, _) =
     case hasWon (columns, PlayerOne) of
-        Just (Won PlayerOne) -> 2071
-        Just (Won PlayerTwo) -> -2071
+        Just (Won PlayerOne) -> 3000
+        Just (Won PlayerTwo) -> -3000
         Just Tie -> 0
         Nothing -> sum (map scoreGroup groups)
   where
