@@ -44,8 +44,13 @@ scoreBoard (columns, _) =
     scoreCount 3 = 30
     scoreCount _ = 0
 
-whoMightWin ::  GameState -> Int -> Int 
+whoMightWin ::  GameState -> Int -> (Int,Move) 
 whoMightWin game@( _ , player) depth
-    |depth == 0 =  scoreBoard game
-    |depth > 0 && player == PlayerOne = maximum [whoMightWin (fromJust (makeAMove move game)) depth - 1| move <- legalMoves game]
-    |depth > 0 && player == PlayerTwo = minimum [whoMightWin (fromJust (makeAMove move game)) depth - 1| move <- legalMoves game]
+    |depth == 1 && player == PlayerOne = maximum [(scoreBoard (newGame move), move)| move <- legalMoves game]
+    |depth == 1 && player == PlayerTwo = minimum [(scoreBoard (newGame move), move)| move <- legalMoves game]
+    |depth > 1 && player == PlayerOne = maximum [(rating move, move)| move <- legalMoves game]
+    |depth > 1 && player == PlayerTwo = minimum [(rating move, move)| move <- legalMoves game]
+    |otherwise = error "depth must be greater than 0"
+        where
+            newGame move = (fromJust (makeAMove move game))
+            rating move =  rate where (rate, _) = whoMightWin (newGame move) (depth-1)
