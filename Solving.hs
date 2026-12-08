@@ -1,5 +1,6 @@
 module Solving where
 
+import Data.Maybe
 import ConnectingFour
 
 scoreBoard :: GameState -> Int
@@ -42,3 +43,9 @@ scoreBoard (columns, _) =
     scoreCount 2 = 10
     scoreCount 3 = 30
     scoreCount _ = 0
+
+whoMightWin ::  GameState -> Int -> Int 
+whoMightWin game@( _ , player) depth
+    |depth == 0 =  scoreBoard game
+    |depth > 0 && player == PlayerOne = maximum [whoMightWin (fromJust (makeAMove move game)) depth - 1| move <- legalMoves game]
+    |depth > 0 && player == PlayerTwo = minimum [whoMightWin (fromJust (makeAMove move game)) depth - 1| move <- legalMoves game]
