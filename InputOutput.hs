@@ -5,21 +5,21 @@ import ConnectingFour
 import Data.Maybe
 import System.Console.GetOpt
 
-data Flag = Winner | Depth String | Help | Move String | Verbose | Interactive String deriving (Eq, Show)
+data Flag = Winner | Depth String | Help | Move String | Verbose | Interactive deriving (Eq, Show) --Main
 
-options :: [OptDescr Flag]
+options :: [OptDescr Flag] --Main
 options = [ Option ['w'] ["winner"] (NoArg Winner) "Prints out the best move.", 
             Option ['d'] ["depth"] (ReqArg Depth "<num>") "Print's the best move, cutoff at depth <num>.",
             Option ['h'] ["help"] (NoArg Help) "Print usage information and exits.",
             Option ['m'] ["move"] (ReqArg Move "<move>") "Makes <move> and prints out the resulting board.",
             Option ['v'] ["verbose"] (NoArg Verbose) "Outputs the move and a description of how good it is.",
-            Option ['i'] ["interactive"] (ReqArg Interactive "<file>") "Playes a new game against a CPU starting from <file> board."
+            Option ['i'] ["interactive"] (NoArg Interactive) "Playes a new game against a CPU starting from <file> board."
           ]
 
-prettyPrint :: GameState -> IO ()
+prettyPrint :: GameState -> IO () --GameIO
 prettyPrint gs = putStr $ prettyShowGame gs
 
-prettyShowGame :: GameState -> String
+prettyShowGame :: GameState -> String --GameIO
 prettyShowGame (cols, turn) =
     unlines ([""] ++ rows ++ [divider, colNumbers, "", turnText] ++ [""])
     where
@@ -43,7 +43,7 @@ prettyShowGame (cols, turn) =
         colNumbers = "  1 2 3 4 5 6 7  "
         turnText = "Current Turn: " ++ show turn
 
-playGame :: GameState -> IO ()
+playGame :: GameState -> IO () --Main
 playGame gs = do
     prettyPrint gs
     putStrLn "Where would you like to move?"
@@ -64,7 +64,7 @@ playGame gs = do
         (Nothing, "q") -> putStrLn "Game quit!"
         (Nothing, _) -> putStrLn "That is not a valid move >:(" >> playGame gs
 
-putBestMove :: GameState -> IO ()
+putBestMove :: GameState -> IO () --Main
 putBestMove game = 
     case bestMove game of 
         Nothing -> prettyPrint game

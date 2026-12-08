@@ -11,12 +11,18 @@ main :: IO ()
 main =
     do args <- getArgs
        let (flags, inputs, errors) = getOpt Permute options args
-       dispatch flags inputs errors
+       case (inputs, errors, elem Help flags) of
+            ([s], [], False) -> 
+                do gs <- loadGame fname
+                   dispatch flags gs
+            _ -> printHelp errors
 
-dispatch :: [Flag] -> [String] -> [String] -> IO ()
-dispatch flags inputs errors
-    | elem Help flags || not (null errors)  = printHelp errors
-    | otherwise                             = playGame (head inputs)
+dispatch :: [Flag] -> GameState -> IO ()
+dispatch flags gs
+    | elem Interactive flags    = playGame gs
+    | move and verbose
+    | move 
+    | otherwise                 = prettyPrint gs
 
 printHelp :: [String] -> IO ()
 printHelp errors = putStrLn $ (unlines errors) ++ (usageInfo "ConnectFour [options] [file]" options)
