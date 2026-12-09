@@ -8,9 +8,9 @@ import Solving
 import Text.Read
 import Data.Maybe
 
-data Flag = Winner | Depth String | Help | Move String | Verbose | Interactive deriving (Eq, Show) --Main
+data Flag = Winner | Depth String | Help | Move String | Verbose | Interactive deriving (Eq, Show)
 
-options :: [OptDescr Flag] --Main
+options :: [OptDescr Flag]
 options = [ Option ['w'] ["winner"] (NoArg Winner) "Prints out the best move.", 
             Option ['d'] ["depth"] (ReqArg Depth "<num>") "Print's the best move, cutoff at depth <num>.",
             Option ['h'] ["help"] (NoArg Help) "Print usage information and exits.",
