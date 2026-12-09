@@ -13,16 +13,19 @@ main =
        let (flags, inputs, errors) = getOpt Permute options args
        case (inputs, errors, elem Help flags) of
             ([s], [], False) -> 
-                do gs <- loadGame fname
+                do gs <- loadGame s
                    dispatch flags gs
             _ -> printHelp errors
 
 dispatch :: [Flag] -> GameState -> IO ()
 dispatch flags gs
     | elem Interactive flags    = playGame gs
-    | move and verbose
-    | move 
-    | otherwise                 = prettyPrint gs
+    | elem Winner flags         = print (bestMove gs)
+    | otherwise = print (snd (whoMightWin gs depth))
+    where
+        depth = case [d | Depth d <- flags] of
+                    (d:_) -> read d
+                    []    -> 5
 
 printHelp :: [String] -> IO ()
 printHelp errors = putStrLn $ (unlines errors) ++ (usageInfo "ConnectFour [options] [file]" options)

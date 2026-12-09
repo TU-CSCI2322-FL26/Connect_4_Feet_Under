@@ -44,8 +44,8 @@ scoreBoard (columns, _) =
     scoreCount 3 = 30
     scoreCount _ = 0
 
-whoMightWin ::  GameState -> Int -> (Int,Move) 
-whoMightWin game@( _ , player) depth
+whoMightWin ::  GameState -> Int -> (Int, Move) 
+whoMightWin game@(_, player) depth
     |depth == 1 && player == PlayerOne = maximum [(scoreBoard (newGame move), move)| move <- legalMoves game]
     |depth == 1 && player == PlayerTwo = minimum [(scoreBoard (newGame move), move)| move <- legalMoves game]
     |depth > 1 && player == PlayerOne = maximum [(rating move, move)| move <- legalMoves game]
