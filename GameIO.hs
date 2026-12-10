@@ -1,6 +1,5 @@
 module GameIO where
 import ConnectingFour
-import Solving
 
 {-
 
@@ -62,11 +61,6 @@ loadGame filepath = do
                     content <- readFile filepath
                     return $ readGame content
 
-scoreGame :: String -> IO Int
-scoreGame file = do
-    input <- readFile file
-    return $ scoreBoard (readGame input)
-
 prettyPrint :: GameState -> IO ()
 prettyPrint gs = putStr $ prettyShowGame gs
 
@@ -92,4 +86,4 @@ prettyShowGame (cols, turn) =
         rows = [renderRow r | r <- [5, 4, 3, 2, 1, 0]]
         divider = "+---------------+"
         colNumbers = "  1 2 3 4 5 6 7  "
-        turnText = "Current Turn: " ++ show turn
+        turnText = "Current Turn: " ++ showCell (Just turn)

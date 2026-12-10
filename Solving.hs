@@ -2,13 +2,49 @@ module Solving where
 
 import Data.Maybe
 import ConnectingFour
+import Debug.Trace
+import GameIO
+
+childGames :: GameState -> [(GameState, Move)]
+childGames gs = catMaybes [liftFst (makeAMove mv gs, mv) | mv <- [1..7]]
+
+liftFst (Nothing, _) = Nothing
+liftFst (Just a, b) = Just (a,b)
+
+whoWillWin :: GameState -> Winner
+whoWillWin gs@(cols, turn) =
+    case hasWon gs of
+        Just winner -> winner
+        Nothing -> bestFor turn [ whoWillWin newGS | (newGS, move) <- childGames gs ]
+
+bestFor :: Player -> [Winner] -> Winner
+bestFor turn wins =
+    if elem (Won turn) wins
+        then Won turn
+    else if elem Tie wins
+        then Tie
+    else Won (opponent turn)
+
+bestMove :: GameState -> Maybe Move
+bestMove gs@(_, turn)
+    | null allmvs = Nothing
+    | otherwise =   let moveScores = [ (mv, whoWillWin newGS) | (newGS, mv) <- childGames gs ]
+                        bestOutcome = bestFor turn (map snd moveScores)
+                        bestMoves = [ mv | (mv, outcome) <- moveScores, outcome == bestOutcome ]
+                    in  case bestMoves of
+                        (mv:_) -> Just mv
+                        [] -> Nothing
+    where allmvs = legalMoves gs
+
+rateOutcome :: Winner -> Int
+rateOutcome (Won PlayerOne) = 3000
+rateOutcome (Won PlayerTwo) = -3000
+rateOutcome Tie = 0
 
 scoreBoard :: GameState -> Int
-scoreBoard (columns, _) =
-    case hasWon (columns, PlayerOne) of
-        Just (Won PlayerOne) -> 3000
-        Just (Won PlayerTwo) -> -3000
-        Just Tie -> 0
+scoreBoard gs@(columns, _) =
+    case hasWon gs of
+        Just outcome -> rateOutcome outcome 
         Nothing -> sum (map scoreGroup groups)
   where
     groups =
@@ -44,13 +80,23 @@ scoreBoard (columns, _) =
     scoreCount 3 = 30
     scoreCount _ = 0
 
-whoMightWin ::  GameState -> Int -> (Int, Move) 
-whoMightWin game@(_, player) depth
-    |depth == 1 && player == PlayerOne = maximum [(scoreBoard (newGame move), move)| move <- legalMoves game]
-    |depth == 1 && player == PlayerTwo = minimum [(scoreBoard (newGame move), move)| move <- legalMoves game]
-    |depth > 1 && player == PlayerOne = maximum [(rating move, move)| move <- legalMoves game]
-    |depth > 1 && player == PlayerTwo = minimum [(rating move, move)| move <- legalMoves game]
-    |otherwise = error "depth must be greater than 0"
-        where
-            newGame move = (fromJust (makeAMove move game))
-            rating move =  rate where (rate, _) = whoMightWin (newGame move) (depth-1)
+whoMightWin ::  GameState -> Int -> (Int, Maybe Move) 
+whoMightWin game@(_, player) 0 = (scoreBoard game, Nothing)
+whoMightWin game@(_, player) depth = 
+    case hasWon game of
+        Just outcome -> (rateOutcome outcome, Nothing)
+        Nothing -> 
+            if depth < 0
+                then error "depth must be greater than 0"
+                else miniMax player [(rating childg, Just move)| (childg, move) <- childGames game]
+    where
+        rating game =  fst $ whoMightWin (game) (depth-1)
+
+miniMax :: Player -> [(Int, Maybe Move)] -> (Int, Maybe Move)
+miniMax PlayerOne = customMax
+miniMax PlayerTwo = minimum
+
+customMax :: [(Int, Maybe Move)] -> (Int, Maybe Move)
+customMax [t] = t
+customMax ((3000, mv):_) = (3000, mv)
+customMax (x:xs) = max x (customMax xs)
