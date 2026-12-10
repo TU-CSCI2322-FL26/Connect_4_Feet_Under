@@ -29,8 +29,6 @@ makeAMove mv (cols, turn) =
                          cols = beforeCols ++ [newCol] ++ cs
                      in  Just (cols, opponent turn)
             _ -> Nothing
-    --     else error "Not a valid move!"
-    -- where thisLegalMoves = legalMoves gs
 
 legalMoves :: GameState -> [Move]
 legalMoves gs = [ fst col | col <- fst gs, length (snd col) < 6 ]

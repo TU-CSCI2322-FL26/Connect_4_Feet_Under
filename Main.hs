@@ -28,17 +28,48 @@ playGame gs = do
         (Just n, _)  -> 
             case makeAMove n gs of
                 Just newGS ->  
-                        if hasWon newGS == Just (Won PlayerOne)
-                            then prettyPrint newGS >> putStrLn "Player One wins :D"
-                        else if hasWon newGS == Just (Won PlayerTwo)
-                            then prettyPrint newGS >> putStrLn "Player Two wins :D"
-                        else if fullBoard newGS == True
-                            then prettyPrint newGS >> putStrLn "Tie, no player wins :("
-                        else playGame newGS
+                        case hasWon newGS of
+                            Just (Won PlayerOne) -> prettyPrintEnd newGS >> putStrLn "Player One wins :D"
+                            Just (Won PlayerTwo) -> prettyPrintEnd newGS >> putStrLn "Player Two wins :D"
+                            Just Tie -> prettyPrintEnd newGS >> putStrLn "Tie, no player wins :("
+                            Nothing -> playGame newGS
                 Nothing -> putStrLn "That is not a valid move >:(" >> playGame gs
         (Nothing, "l") -> putStrLn (show (legalMoves gs)) >> playGame gs
         (Nothing, "q") -> putStrLn "Game quit!"
         (Nothing, _) -> putStrLn "That is not a valid move >:(" >> playGame gs
+
+--where PlayerOne is the user and PlayerTwo is the AI
+playGameAI :: GameState -> IO ()
+playGameAI gs@(_, PlayerOne) = do
+    prettyPrint gs
+    putStrLn "Where would you like to move?"
+    mv <- getLine
+    case (readMaybe mv :: Maybe Int, mv) of
+        (Just n, _)  -> 
+            case makeAMove n gs of
+                Just newGS ->  
+                        case hasWon newGS of
+                            Just (Won PlayerOne) -> prettyPrintEnd newGS >> putStrLn "The user wins :D"
+                            Just (Won PlayerTwo) -> prettyPrintEnd newGS >> putStrLn "The AI wins >:D"
+                            Just Tie -> prettyPrintEnd newGS >> putStrLn "Tie, nobody wins :("
+                            Nothing -> playGameAI newGS
+                Nothing -> putStrLn "That is not a valid move >:(" >> playGameAI gs
+        (Nothing, "l") -> putStrLn (show (legalMoves gs)) >> playGameAI gs
+        (Nothing, "q") -> putStrLn "Game quit!"
+        (Nothing, _) -> putStrLn "That is not a valid move >:(" >> playGameAI gs
+playGameAI gs@(_, PlayerTwo) = do
+    prettyPrint gs
+    case whoMightWin gs 5 of
+        (_, Just mv) -> 
+            case makeAMove mv gs of
+                Just newGS ->
+                    case hasWon newGS of
+                            Just (Won PlayerOne) -> putStrLn ("The AI made the move: " ++ show mv) >> prettyPrintEnd newGS >> putStrLn "The user wins :D"
+                            Just (Won PlayerTwo) -> putStrLn ("The AI made the move: " ++ show mv) >> prettyPrintEnd newGS >> putStrLn "the AI wins >:D"
+                            Just Tie -> putStrLn ("The AI made the move: " ++ show mv) >> prettyPrintEnd newGS >> putStrLn "Tie, nobody wins :("
+                            Nothing -> putStrLn ("The AI made the move: " ++ show mv) >> playGameAI newGS
+                Nothing -> putStrLn "HOW DID THIS HAPPEN?!"
+        (_, Nothing) -> putStrLn "erm idk how I got no best move..."
 
 putBestMove :: GameState -> IO ()
 putBestMove game = 
@@ -58,7 +89,7 @@ main =
 
 dispatch :: [Flag] -> GameState -> IO ()
 dispatch flags gs
-    | elem Interactive flags    = playGame gs
+    | elem Interactive flags    = playGameAI gs
     | elem Winner flags         = printWinner flags gs
     | hasMove                   = moveIO flags gs
     | otherwise                 = printRating flags gs
